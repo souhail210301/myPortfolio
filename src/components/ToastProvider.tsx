@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { FiCheckCircle, FiXCircle, FiInfo, FiX } from 'react-icons/fi'
 
 type ToastType = 'success' | 'error' | 'info'
@@ -40,32 +39,36 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }
 
   const icons = {
-    success: <FiCheckCircle className="text-green-500" />,
-    error: <FiXCircle className="text-red-500" />,
-    info: <FiInfo className="text-blue-500" />,
+    success: <FiCheckCircle className="text-sunset shrink-0 mt-0.5" aria-hidden="true" />,
+    error: <FiXCircle className="text-sunset shrink-0 mt-0.5" aria-hidden="true" />,
+    info: <FiInfo className="text-sand shrink-0 mt-0.5" aria-hidden="true" />,
   }
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed top-20 right-4 z-50 space-y-2 max-w-sm">
-        <AnimatePresence>
-          {toasts.map(toast => (
-            <motion.div
-              key={toast.id}
-              initial={{ opacity: 0, x: 100 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 100 }}
-              className="card p-4 flex items-start gap-3 shadow-lg"
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed top-20 right-4 z-50 space-y-2 max-w-sm"
+      >
+        {toasts.map(toast => (
+          <div
+            key={toast.id}
+            className="card p-4 flex items-start gap-3 border-sunset/50 shadow-glow"
+          >
+            {icons[toast.type]}
+            <p className="flex-1 text-sm text-sand">{toast.message}</p>
+            <button
+              type="button"
+              onClick={() => removeToast(toast.id)}
+              aria-label="Dismiss notification"
+              className="text-sand-muted hover:text-sand transition-colors"
             >
-              {icons[toast.type]}
-              <p className="flex-1 text-sm">{toast.message}</p>
-              <button onClick={() => removeToast(toast.id)} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
-                <FiX />
-              </button>
-            </motion.div>
-          ))}
-        </AnimatePresence>
+              <FiX aria-hidden="true" />
+            </button>
+          </div>
+        ))}
       </div>
     </ToastContext.Provider>
   )

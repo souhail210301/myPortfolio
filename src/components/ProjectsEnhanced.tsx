@@ -1,111 +1,165 @@
-import { useState, useRef } from 'react'
-import { motion, AnimatePresence, useMotionValue, useTransform, useSpring } from 'framer-motion'
-import { FiGithub, FiX, FiExternalLink, FiSearch, FiCode, FiLayers } from 'react-icons/fi'
-import { projects } from '../data/projects'
+import { useState, useEffect } from 'react'
+import { FiGithub, FiX, FiExternalLink, FiSearch } from 'react-icons/fi'
+import { projects, Project } from '../data/projects'
 
-// Project tech color mapping
-const TECH_COLORS: Record<string, string> = {
-  'React': 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950/40 dark:text-cyan-300',
-  'Angular': 'bg-red-100 text-red-800 dark:bg-red-950/40 dark:text-red-300',
-  'Next.js': 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
-  'Spring Boot': 'bg-green-100 text-green-800 dark:bg-green-950/40 dark:text-green-300',
-  'Node.js': 'bg-lime-100 text-lime-800 dark:bg-lime-950/40 dark:text-lime-300',
-  'Docker': 'bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300',
-  'Jenkins': 'bg-orange-100 text-orange-800 dark:bg-orange-950/40 dark:text-orange-300',
-  'MySQL': 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-300',
-  'MongoDB': 'bg-green-100 text-green-800 dark:bg-green-950/40 dark:text-green-300',
-  'Python': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-950/40 dark:text-yellow-300',
-  'PHP': 'bg-purple-100 text-purple-800 dark:bg-purple-950/40 dark:text-purple-300',
-  'Laravel': 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-300',
-  'TypeScript': 'bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300',
-  'Microservices': 'bg-violet-100 text-violet-800 dark:bg-violet-950/40 dark:text-violet-300',
-  'Eureka': 'bg-teal-100 text-teal-800 dark:bg-teal-950/40 dark:text-teal-300',
-  'API Gateway': 'bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300',
-  'Docker Compose': 'bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300',
-  'Semantic Web': 'bg-pink-100 text-pink-800 dark:bg-pink-950/40 dark:text-pink-300',
-}
-
-const PROJECT_GRADIENTS = [
-  'from-blue-500/20 to-cyan-500/10 dark:from-blue-900/30 dark:to-cyan-900/20',
-  'from-green-500/20 to-teal-500/10 dark:from-green-900/30 dark:to-teal-900/20',
-  'from-purple-500/20 to-pink-500/10 dark:from-purple-900/30 dark:to-pink-900/20',
-  'from-orange-500/20 to-yellow-500/10 dark:from-orange-900/30 dark:to-yellow-900/20',
-  'from-primary-500/20 to-sky-500/10 dark:from-primary-900/30 dark:to-sky-900/20',
-]
-
-const PROJECT_ICONS = ['🏛️', '🏨', '🎓', '🥗', '♻️']
-
-function TiltCard({ children, className }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [6, -6]), { stiffness: 300, damping: 30 })
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-6, 6]), { stiffness: 300, damping: 30 })
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = ref.current?.getBoundingClientRect()
-    if (!rect) return
-    x.set((e.clientX - rect.left) / rect.width - 0.5)
-    y.set((e.clientY - rect.top) / rect.height - 0.5)
+function ProjectArtwork({ id }: { id: string }) {
+  switch (id) {
+    case 'kaddem':
+      return (
+        <svg viewBox="0 0 360 170" className="w-full h-full block" aria-hidden="true">
+          <rect width="360" height="170" fill="var(--bg-night)" />
+          <rect x="0" y="128" width="360" height="42" fill="var(--dusk)" fillOpacity="0.22" />
+          <circle cx="290" cy="48" r="24" fill="var(--sunset)" opacity="0.85" />
+          {/* Campus pillars */}
+          <polygon points="90,62 180,32 270,62" fill="var(--bg-surface)" stroke="var(--sand)" strokeWidth="2" />
+          <rect x="102" y="62" width="156" height="12" fill="var(--sunset)" />
+          <rect x="114" y="74" width="16" height="58" fill="var(--sand)" opacity="0.9" />
+          <rect x="150" y="74" width="16" height="58" fill="var(--sand)" opacity="0.9" />
+          <rect x="194" y="74" width="16" height="58" fill="var(--sand)" opacity="0.9" />
+          <rect x="230" y="74" width="16" height="58" fill="var(--sand)" opacity="0.9" />
+          <rect x="96" y="132" width="168" height="10" rx="2" fill="var(--sand-muted)" />
+        </svg>
+      )
+    case 'hotel-microservices':
+      return (
+        <svg viewBox="0 0 360 170" className="w-full h-full block" aria-hidden="true">
+          <rect width="360" height="170" fill="var(--bg-night)" />
+          <rect x="0" y="132" width="360" height="38" fill="var(--sunset)" fillOpacity="0.18" />
+          {/* Gateway & connected service blocks */}
+          <rect x="52" y="54" width="66" height="78" rx="6" fill="var(--bg-surface)" stroke="var(--dusk)" strokeWidth="2" />
+          <rect x="147" y="34" width="66" height="98" rx="6" fill="var(--bg-surface)" stroke="var(--sunset)" strokeWidth="2.5" />
+          <rect x="242" y="64" width="66" height="68" rx="6" fill="var(--bg-surface)" stroke="var(--sand)" strokeWidth="2" />
+          <rect x="64" y="68" width="12" height="10" rx="2" fill="var(--sand)" />
+          <rect x="84" y="68" width="12" height="10" rx="2" fill="var(--sunset)" />
+          <rect x="160" y="50" width="16" height="12" rx="2" fill="var(--sunset)" />
+          <rect x="184" y="50" width="16" height="12" rx="2" fill="var(--sand)" />
+          <rect x="160" y="72" width="16" height="12" rx="2" fill="var(--sand)" />
+          <rect x="184" y="72" width="16" height="12" rx="2" fill="var(--dusk)" />
+          <rect x="256" y="78" width="38" height="8" rx="3" fill="var(--sand-muted)" />
+          <rect x="256" y="96" width="26" height="8" rx="3" fill="var(--sunset)" />
+          <line x1="118" y1="92" x2="147" y2="92" stroke="var(--sunset)" strokeWidth="2" strokeDasharray="4 3" />
+          <line x1="213" y1="92" x2="242" y2="92" stroke="var(--sand)" strokeWidth="2" strokeDasharray="4 3" />
+        </svg>
+      )
+    case 'odc-platform':
+      return (
+        <svg viewBox="0 0 360 170" className="w-full h-full block" aria-hidden="true">
+          <rect width="360" height="170" fill="var(--bg-night)" />
+          <rect x="44" y="28" width="272" height="114" rx="10" fill="var(--bg-surface)" stroke="var(--sand)" strokeWidth="2" />
+          <rect x="44" y="28" width="272" height="22" rx="10" fill="var(--dusk)" fillOpacity="0.4" />
+          {/* Dashboard bar chart */}
+          <rect x="74" y="96" width="24" height="30" rx="3" fill="var(--dusk)" />
+          <rect x="110" y="74" width="24" height="52" rx="3" fill="var(--sand-muted)" />
+          <rect x="146" y="84" width="24" height="42" rx="3" fill="var(--sunset)" />
+          <rect x="182" y="62" width="24" height="64" rx="3" fill="var(--sunset)" />
+          <circle cx="262" cy="92" r="24" stroke="var(--dusk)" strokeWidth="6" fill="none" />
+          <path d="M262 68 A24 24 0 0 1 286 92" stroke="var(--sunset)" strokeWidth="6" fill="none" strokeLinecap="round" />
+        </svg>
+      )
+    case 'nutrilife':
+      return (
+        <svg viewBox="0 0 360 170" className="w-full h-full block" aria-hidden="true">
+          <rect width="360" height="170" fill="var(--bg-night)" />
+          <circle cx="180" cy="86" r="56" fill="var(--dusk)" fillOpacity="0.22" />
+          {/* Stylized botanical leaf + node graph */}
+          <path
+            d="M180 132 C136 122 126 70 180 34 C234 70 224 122 180 132 Z"
+            fill="var(--bg-surface)"
+            stroke="var(--sunset)"
+            strokeWidth="2.5"
+          />
+          <line x1="180" y1="54" x2="180" y2="128" stroke="var(--sand)" strokeWidth="2" />
+          <circle cx="180" cy="68" r="5" fill="var(--sunset)" />
+          <circle cx="158" cy="88" r="4" fill="var(--sand)" />
+          <circle cx="202" cy="88" r="4" fill="var(--sand)" />
+          <line x1="180" y1="88" x2="158" y2="88" stroke="var(--sand-muted)" strokeWidth="1.5" />
+          <line x1="180" y1="88" x2="202" y2="88" stroke="var(--sand-muted)" strokeWidth="1.5" />
+        </svg>
+      )
+    default:
+      return (
+        <svg viewBox="0 0 360 170" className="w-full h-full block" aria-hidden="true">
+          <rect width="360" height="170" fill="var(--bg-night)" />
+          <rect x="0" y="130" width="360" height="40" fill="var(--dusk)" fillOpacity="0.2" />
+          {/* Stylized recycling loop triangle */}
+          <polygon
+            points="180,34 240,126 120,126"
+            fill="var(--bg-surface)"
+            stroke="var(--sunset)"
+            strokeWidth="3"
+            strokeLinejoin="round"
+          />
+          <circle cx="180" cy="34" r="7" fill="var(--sand)" />
+          <circle cx="240" cy="126" r="7" fill="var(--sunset)" />
+          <circle cx="120" cy="126" r="7" fill="var(--dusk)" />
+          <circle cx="180" cy="96" r="14" fill="var(--bg-night)" stroke="var(--sand-muted)" strokeWidth="2" />
+        </svg>
+      )
   }
-
-  return (
-    <motion.div
-      ref={ref}
-      style={{ rotateX, rotateY, transformStyle: 'preserve-3d', perspective: 800 }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => { x.set(0); y.set(0) }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  )
 }
 
-export default function Projects() {
-  const [activeId, setActiveId] = useState<string | null>(null)
+export default function ProjectsEnhanced() {
+  const [active, setActive] = useState<Project | null>(null)
   const [search, setSearch] = useState('')
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
 
-  const active = projects.find(p => p.id === activeId)
+  useEffect(() => {
+    if (!active) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActive(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [active])
+
   const allTags = Array.from(new Set(projects.flatMap(p => p.tech)))
 
   const filtered = projects.filter(p => {
-    const matchesSearch = p.title.toLowerCase().includes(search.toLowerCase()) ||
-                         p.short.toLowerCase().includes(search.toLowerCase())
+    const q = search.toLowerCase()
+    const matchesSearch =
+      p.title.toLowerCase().includes(q) || p.short.toLowerCase().includes(q)
     const matchesTag = !selectedTag || p.tech.includes(selectedTag)
     return matchesSearch && matchesTag
   })
 
   return (
     <div className="container-responsive">
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="mb-10"
-      >
-        <h2 className="text-3xl font-bold mb-2">Projects</h2>
-        <p className="text-gray-500 dark:text-gray-400 text-sm">What I've built — hover the cards for 3D effect</p>
-      </motion.div>
+      <div className="section-header">
+        <h2 className="section-title">Projects</h2>
+        <p className="section-subtitle">
+          Selected full-stack, microservices, and cloud-native builds.
+        </p>
+      </div>
 
-      {/* Search and filters */}
+      {/* Search & Tag Filters */}
       <div className="mb-8 space-y-4">
         <div className="relative max-w-sm">
-          <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <label htmlFor="project-search" className="sr-only">
+            Search projects
+          </label>
+          <FiSearch
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sand-muted pointer-events-none"
+            aria-hidden="true"
+          />
           <input
-            type="text"
+            id="project-search"
+            type="search"
             placeholder="Search projects..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm transition-all"
+            onChange={e => setSearch(e.target.value)}
+            className="field-input pl-10"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by technology">
           <button
+            type="button"
             onClick={() => setSelectedTag(null)}
-            className={`px-3 py-1 text-xs font-medium rounded-full transition-all ${
-              !selectedTag ? 'bg-primary-500 text-white shadow-sm' : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
+            aria-pressed={selectedTag === null}
+            className={`px-3 py-1 rounded-sm text-xs font-medium border transition-colors ${
+              selectedTag === null
+                ? 'bg-sunset text-night border-sunset'
+                : 'bg-transparent text-sand-muted border-sand-muted/50 hover:border-sand hover:text-sand'
             }`}
           >
             All ({projects.length})
@@ -113,9 +167,13 @@ export default function Projects() {
           {allTags.map(tag => (
             <button
               key={tag}
+              type="button"
               onClick={() => setSelectedTag(tag === selectedTag ? null : tag)}
-              className={`px-3 py-1 text-xs font-medium rounded-full transition-all ${
-                selectedTag === tag ? 'bg-primary-500 text-white shadow-sm' : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-400'
+              aria-pressed={selectedTag === tag}
+              className={`px-3 py-1 rounded-sm text-xs font-medium border transition-colors ${
+                selectedTag === tag
+                  ? 'bg-sunset text-night border-sunset'
+                  : 'bg-transparent text-sand-muted border-sand-muted/50 hover:border-sand hover:text-sand'
               }`}
             >
               {tag}
@@ -124,162 +182,165 @@ export default function Projects() {
         </div>
       </div>
 
-      <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-        Showing <strong>{filtered.length}</strong> of {projects.length} projects
+      <p className="text-xs text-sand-muted mb-5">
+        Showing <strong className="text-sand">{filtered.length}</strong> of {projects.length} projects
       </p>
 
-      {/* Projects Grid with 3D Tilt */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <AnimatePresence mode="popLayout">
-          {filtered.map((p, idx) => (
-            <motion.div
-              key={p.id}
-              layout
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.3, delay: idx * 0.05 }}
+      {/* Responsive Grid: 1 col below 700px */}
+      <div className="grid grid-cols-1 bp:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filtered.map(p => (
+          <article key={p.id} className="card card-interactive flex flex-col overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setActive(p)}
+              className="text-left focus:outline-none w-full group"
+              aria-label={`View details for ${p.title}`}
             >
-              <TiltCard className="h-full">
-                <div className="card flex flex-col h-full overflow-hidden cursor-pointer group" onClick={() => setActiveId(p.id)}>
-                  {/* Project visual header */}
-                  <div className={`h-32 bg-gradient-to-br ${PROJECT_GRADIENTS[idx % PROJECT_GRADIENTS.length]} flex items-center justify-center relative overflow-hidden`}>
-                    <span className="text-5xl opacity-30">{PROJECT_ICONS[idx % PROJECT_ICONS.length]}</span>
-                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-primary-500/10" />
-                    <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <span className="text-xs bg-white/90 dark:bg-gray-900/90 text-primary-600 dark:text-primary-400 px-2 py-1 rounded-full font-medium flex items-center gap-1">
-                        <FiLayers className="text-xs" /> Details
-                      </span>
-                    </div>
-                  </div>
+              <div className="aspect-[360/170] w-full overflow-hidden border-b border-sand/10">
+                <ProjectArtwork id={p.id} />
+              </div>
+            </button>
 
-                  <div className="p-5 flex flex-col flex-1">
-                    <h3 className="text-base font-bold text-gray-900 dark:text-white mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                      {p.title}
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-300 flex-1 leading-relaxed mb-3">{p.short}</p>
+            <div className="p-5 flex flex-col flex-1">
+              <h3 className="font-display text-2xl tracking-wide text-sand mb-2 leading-tight">
+                <button
+                  type="button"
+                  onClick={() => setActive(p)}
+                  className="text-left hover:text-sunset transition-colors"
+                >
+                  {p.title}
+                </button>
+              </h3>
+              <p className="text-sm text-sand-muted leading-relaxed mb-4 flex-1">
+                {p.short}
+              </p>
 
-                    {/* Tech badges */}
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                      {p.tech.map(t => (
-                        <span
-                          key={t}
-                          className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${TECH_COLORS[t] || 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'}`}
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
+              {/* Static outlined tags */}
+              <div className="flex flex-wrap gap-1.5 mb-5">
+                {p.tech.map(t => (
+                  <span key={t} className="tag">
+                    {t}
+                  </span>
+                ))}
+              </div>
 
-                    <div className="flex items-center gap-2 mt-auto pt-3 border-t border-gray-100 dark:border-gray-800">
-                      <a
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-                        href={p.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={e => e.stopPropagation()}
-                      >
-                        <FiGithub /> Code
-                      </a>
-                      {p.demo && (
-                        <a
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-                          href={p.demo}
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={e => e.stopPropagation()}
-                        >
-                          <FiExternalLink /> Live
-                        </a>
-                      )}
-                      <span className="ml-auto text-xs flex items-center gap-1 text-primary-600 dark:text-primary-400 font-medium">
-                        <FiCode className="text-xs" /> {p.tech.length} techs
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </TiltCard>
-            </motion.div>
-          ))}
-        </AnimatePresence>
+              <div className="flex items-center gap-3 pt-4 border-t border-sand/10 mt-auto">
+                <a
+                  href={p.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-secondary py-1.5 px-3 text-xs"
+                >
+                  <FiGithub aria-hidden="true" /> Code
+                </a>
+                {p.demo && (
+                  <a
+                    href={p.demo}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-primary py-1.5 px-3 text-xs"
+                  >
+                    <FiExternalLink aria-hidden="true" /> Live
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setActive(p)}
+                  className="ml-auto text-xs font-semibold text-sunset hover:underline"
+                >
+                  Details
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
 
-      {/* Empty state */}
       {filtered.length === 0 && (
-        <div className="text-center py-16">
-          <div className="text-5xl mb-4">🔍</div>
-          <p className="text-gray-500 dark:text-gray-400 mb-4">No projects match your filter.</p>
-          <button onClick={() => { setSearch(''); setSelectedTag(null) }} className="btn btn-outline">
+        <div className="text-center py-14 card mt-6">
+          <p className="text-sand-muted mb-4">No projects match your filter.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('')
+              setSelectedTag(null)
+            }}
+            className="btn btn-secondary"
+          >
             Clear filters
           </button>
         </div>
       )}
 
-      {/* Modal */}
-      <AnimatePresence>
-        {active && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.div
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-              onClick={() => setActiveId(null)}
-            />
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="relative z-10 card max-w-2xl w-full overflow-hidden max-h-[90vh] overflow-y-auto"
-            >
-              {/* Modal header gradient */}
-              <div className={`h-24 bg-gradient-to-br ${PROJECT_GRADIENTS[projects.findIndex(p => p.id === active.id) % PROJECT_GRADIENTS.length]} flex items-center px-6 relative`}>
-                <span className="text-4xl">{PROJECT_ICONS[projects.findIndex(p => p.id === active.id) % PROJECT_ICONS.length]}</span>
-                <button
-                  className="absolute top-4 right-4 p-2 rounded-lg bg-white/20 hover:bg-white/40 backdrop-blur text-white transition-colors"
-                  onClick={() => setActiveId(null)}
-                  aria-label="Close"
+      {/* Detail Modal */}
+      {active && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-modal-title"
+        >
+          <div
+            className="fixed inset-0 bg-night/80 backdrop-blur-sm"
+            onClick={() => setActive(null)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 card max-w-2xl w-full overflow-hidden max-h-[90vh] overflow-y-auto border-sand/20 shadow-glow">
+            <div className="aspect-[360/150] w-full relative border-b border-sand/10">
+              <ProjectArtwork id={active.id} />
+              <button
+                type="button"
+                onClick={() => setActive(null)}
+                aria-label="Close project details"
+                className="btn btn-secondary p-2 absolute top-3 right-3 bg-night/80"
+              >
+                <FiX size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="p-6">
+              <h3 id="project-modal-title" className="font-display text-3xl text-sand mb-3">
+                {active.title}
+              </h3>
+              <p className="text-sand-muted leading-relaxed mb-6">{active.description}</p>
+
+              <div className="mb-6">
+                <p className="text-xs font-semibold uppercase tracking-wider text-sand-muted mb-2">
+                  Tech Stack
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {active.tech.map(t => (
+                    <span key={t} className="tag">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={active.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-primary"
                 >
-                  <FiX />
-                </button>
-              </div>
-
-              <div className="p-6">
-                <h3 className="text-2xl font-bold mb-3 text-gray-900 dark:text-white">{active.title}</h3>
-                <p className="text-gray-700 dark:text-gray-300 mb-5 leading-relaxed">{active.description}</p>
-
-                <div className="mb-5">
-                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Tech Stack</p>
-                  <div className="flex flex-wrap gap-2">
-                    {active.tech.map(t => (
-                      <span
-                        key={t}
-                        className={`text-xs font-medium px-2.5 py-1 rounded-full ${TECH_COLORS[t] || 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'}`}
-                      >
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <a className="btn btn-primary" href={active.github} target="_blank" rel="noreferrer">
-                    <FiGithub /> View on GitHub
+                  <FiGithub aria-hidden="true" /> View on GitHub
+                </a>
+                {active.demo && (
+                  <a
+                    href={active.demo}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn btn-secondary"
+                  >
+                    <FiExternalLink aria-hidden="true" /> Live Demo
                   </a>
-                  {active.demo && (
-                    <a className="btn btn-outline" href={active.demo} target="_blank" rel="noreferrer">
-                      <FiExternalLink /> Live Demo
-                    </a>
-                  )}
-                </div>
+                )}
               </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -8,26 +8,35 @@ export default {
   theme: {
     extend: {
       colors: {
+        night: 'var(--bg-night)',
+        surface: 'var(--bg-surface)',
+        sunset: 'var(--sunset)',
+        dusk: 'var(--dusk)',
+        sand: 'var(--sand)',
+        'sand-muted': 'var(--sand-muted)',
         primary: {
-          DEFAULT: '#0ea5e9',
-          50: '#e0f2fe',
-          100: '#bae6fd',
-          200: '#7dd3fc',
-          300: '#38bdf8',
-          400: '#0ea5e9',
-          500: '#0284c7',
-          600: '#0369a1',
-          700: '#075985',
-          800: '#0c4a6e',
-          900: '#0a3a56',
-          950: '#06253a',
+          DEFAULT: 'var(--sunset)',
+          400: 'var(--sunset)',
+          500: 'var(--sunset)',
+          600: 'var(--sunset)',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji'],
+        display: ['"Bebas Neue"', 'Impact', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
       },
-      animation: {
-        'spin-slow': 'spin 8s linear infinite',
+      borderRadius: {
+        sm: 'var(--radius-sm)',
+        md: 'var(--radius-md)',
+      },
+      boxShadow: {
+        glow: 'var(--shadow-glow)',
+      },
+      maxWidth: {
+        content: '1100px',
+      },
+      screens: {
+        bp: '700px',
       },
     },
   },

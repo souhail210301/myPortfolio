@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   FiMessageSquare,
   FiX,
@@ -8,11 +7,9 @@ import {
   FiMail,
   FiExternalLink,
   FiRefreshCw,
-  FiCheckCircle,
   FiUser,
-  FiChevronRight
+  FiChevronRight,
 } from 'react-icons/fi'
-import { HiSparkles } from 'react-icons/hi2'
 import { PROFILE_INFO, QUICK_PROMPTS, RecruiterAction } from '../data/recruiterKnowledge'
 import { ChatMessage, sendChatMessage, isGeminiConfigured } from '../services/recruiterBotService'
 
@@ -26,52 +23,47 @@ export default function RecruiterChatbot() {
     {
       id: 'welcome',
       sender: 'bot',
-      text: `👋 **Welcome! I'm Souhail's Portfolio Agent.**\n\nI'm here to assist recruiters, engineering managers, and hiring teams. Souhail has **graduated with his Software Engineering degree** and is available immediately for **Full-Time roles**. Feel free to ask about his **technical stack, full-time job availability, engineering experience, or architecture expertise**.`,
+      text: `**Welcome! I'm Souhail's Portfolio Agent.**\n\nI'm here to assist recruiters and hiring teams. Souhail has **graduated with his Software Engineering degree** and is available immediately for **Full-Time roles**. Ask about his **stack, availability, experience, or projects**.`,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       actions: [
         { label: 'Download Resume (PDF)', actionType: 'download', value: PROFILE_INFO.cvUrl, icon: 'download' },
-        { label: 'Contact Souhail', actionType: 'link', value: `mailto:${PROFILE_INFO.email}`, icon: 'mail' }
+        { label: 'Contact Souhail', actionType: 'link', value: `mailto:${PROFILE_INFO.email}`, icon: 'mail' },
       ],
-      quickReplies: QUICK_PROMPTS
-    }
+      quickReplies: QUICK_PROMPTS,
+    },
   ])
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const hasAi = isGeminiConfigured()
 
-  // Show a gentle greeting tooltip after 2.5s if user hasn't opened the chat
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (!hasInteracted && !isOpen) {
-        setShowTooltip(true)
-      }
-    }, 2500)
+      if (!hasInteracted && !isOpen) setShowTooltip(true)
+    }, 8000)
     return () => clearTimeout(timer)
   }, [hasInteracted, isOpen])
 
-  // Auto-scroll when messages update or loading state changes
   useEffect(() => {
     if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+      setTimeout(() => inputRef.current?.focus(), 150)
     }
   }, [messages, loading, isOpen])
 
-  // Focus input on open
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 200)
+    if (!isOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false)
     }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [isOpen])
 
   const handleOpen = () => {
     setIsOpen(true)
     setShowTooltip(false)
     setHasInteracted(true)
-  }
-
-  const handleClose = () => {
-    setIsOpen(false)
   }
 
   const handleReset = () => {
@@ -83,10 +75,10 @@ export default function RecruiterChatbot() {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         actions: [
           { label: 'Download Resume (PDF)', actionType: 'download', value: PROFILE_INFO.cvUrl, icon: 'download' },
-          { label: 'Send an Email', actionType: 'link', value: `mailto:${PROFILE_INFO.email}`, icon: 'mail' }
+          { label: 'Send an Email', actionType: 'link', value: `mailto:${PROFILE_INFO.email}`, icon: 'mail' },
         ],
-        quickReplies: QUICK_PROMPTS
-      }
+        quickReplies: QUICK_PROMPTS,
+      },
     ])
   }
 
@@ -98,7 +90,7 @@ export default function RecruiterChatbot() {
       id: 'user-' + Date.now(),
       sender: 'user',
       text: query,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     }
 
     setMessages(prev => [...prev, userMsg])
@@ -107,26 +99,28 @@ export default function RecruiterChatbot() {
 
     try {
       const response = await sendChatMessage(query, messages)
-      const botMsg: ChatMessage = {
-        id: 'bot-' + Date.now(),
-        sender: 'bot',
-        text: response.text,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        actions: response.actions,
-        quickReplies: response.quickReplies
-      }
-      setMessages(prev => [...prev, botMsg])
+      setMessages(prev => [
+        ...prev,
+        {
+          id: 'bot-' + Date.now(),
+          sender: 'bot',
+          text: response.text,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          actions: response.actions,
+          quickReplies: response.quickReplies,
+        },
+      ])
     } catch {
-      const fallbackMsg: ChatMessage = {
-        id: 'bot-err-' + Date.now(),
-        sender: 'bot',
-        text: `I'm having trouble processing that right now. Feel free to contact Souhail directly at [${PROFILE_INFO.email}](mailto:${PROFILE_INFO.email}) or download his resume!`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        actions: [
-          { label: 'Download Resume', actionType: 'download', value: PROFILE_INFO.cvUrl, icon: 'download' }
-        ]
-      }
-      setMessages(prev => [...prev, fallbackMsg])
+      setMessages(prev => [
+        ...prev,
+        {
+          id: 'bot-err-' + Date.now(),
+          sender: 'bot',
+          text: `I'm having trouble processing that right now. Reach Souhail directly at [${PROFILE_INFO.email}](mailto:${PROFILE_INFO.email}).`,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          actions: [{ label: 'Download Resume', actionType: 'download', value: PROFILE_INFO.cvUrl, icon: 'download' }],
+        },
+      ])
     } finally {
       setLoading(false)
     }
@@ -142,308 +136,244 @@ export default function RecruiterChatbot() {
       link.click()
     } else if (action.actionType === 'link') {
       if (action.value.startsWith('#')) {
-        const el = document.querySelector(action.value)
-        el?.scrollIntoView({ behavior: 'smooth' })
-        if (window.innerWidth < 640) setIsOpen(false)
+        document.querySelector(action.value)?.scrollIntoView({ behavior: 'smooth' })
+        if (window.innerWidth < 700) setIsOpen(false)
       } else {
         window.open(action.value, '_blank', 'noreferrer')
       }
     }
   }
 
-  // Format message text with markdown bold and bullet points
-  const renderFormattedText = (content: string) => {
-    const lines = content.split('\n')
-    return (
-      <div className="space-y-1.5 text-sm leading-relaxed">
-        {lines.map((line, idx) => {
-          if (!line.trim()) return <div key={idx} className="h-1.5" />
-          
-          // Parse bold markdown **text**
-          const parts = line.split(/(\*\*.*?\*\*|\[.*?\]\(.*?\))/g)
-          
-          const parsed = parts.map((part, pIdx) => {
-            if (part.startsWith('**') && part.endsWith('**')) {
-              return <strong key={pIdx} className="font-semibold text-gray-900 dark:text-white">{part.slice(2, -2)}</strong>
-            }
-            if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
-              const label = part.substring(1, part.indexOf(']('))
-              const url = part.substring(part.indexOf('](') + 2, part.length - 1)
-              return (
-                <a
-                  key={pIdx}
-                  href={url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-primary-600 dark:text-primary-400 underline font-medium hover:text-primary-700"
-                >
-                  {label}
-                </a>
-              )
-            }
-            return part
-          })
-
-          return <p key={idx}>{parsed}</p>
-        })}
-      </div>
-    )
-  }
+  const renderFormattedText = (content: string) => (
+    <div className="space-y-1.5 text-sm leading-relaxed">
+      {content.split('\n').map((line, idx) => {
+        if (!line.trim()) return <div key={idx} className="h-1" />
+        const parts = line.split(/(\*\*.*?\*\*|\[.*?\]\(.*?\))/g)
+        return (
+          <p key={idx}>
+            {parts.map((part, pIdx) => {
+              if (part.startsWith('**') && part.endsWith('**')) {
+                return (
+                  <strong key={pIdx} className="font-semibold text-sand">
+                    {part.slice(2, -2)}
+                  </strong>
+                )
+              }
+              if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
+                const label = part.substring(1, part.indexOf(']('))
+                const url = part.substring(part.indexOf('](') + 2, part.length - 1)
+                return (
+                  <a
+                    key={pIdx}
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sunset underline font-medium"
+                  >
+                    {label}
+                  </a>
+                )
+              }
+              return part
+            })}
+          </p>
+        )
+      })}
+    </div>
+  )
 
   return (
     <>
-      {/* Floating Launcher Button */}
-      <div className="fixed bottom-6 right-6 z-40 flex items-end flex-col">
-        {/* Tooltip for Recruiters */}
-        <AnimatePresence>
-          {showTooltip && !isOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: 10, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="mb-3 max-w-xs bg-white dark:bg-gray-900 border border-primary-200 dark:border-primary-900/60 rounded-xl p-3 shadow-xl text-xs flex items-center gap-2 cursor-pointer group"
-              onClick={handleOpen}
+      {/* Floating Launcher */}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end">
+        {showTooltip && !isOpen && (
+          <div className="mb-3 max-w-[260px] card p-3 border-sunset/50 shadow-glow text-xs flex items-start gap-2">
+            <button type="button" onClick={handleOpen} className="text-left flex-1">
+              <p className="font-semibold text-sand mb-0.5">Recruiter Agent</p>
+              <p className="text-sand-muted">
+                Ask about Souhail&apos;s stack, availability, or CV.
+              </p>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowTooltip(false)}
+              className="text-sand-muted hover:text-sand p-0.5"
+              aria-label="Dismiss chat hint"
             >
-              <div className="w-8 h-8 rounded-full bg-primary-100 dark:bg-primary-950 flex items-center justify-center text-primary-600 shrink-0">
-                <HiSparkles className="animate-spin text-sm" style={{ animationDuration: '4s' }} />
-              </div>
-              <div className="flex-1">
-                <p className="font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-1">
-                  Recruiter Agent <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                </p>
-                <p className="text-gray-600 dark:text-gray-400">Ask about Souhail's stack, job availability, or download his resume!</p>
-              </div>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setShowTooltip(false)
-                }}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-1"
-                aria-label="Dismiss"
-              >
-                <FiX className="text-xs" />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              <FiX aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
-        {/* Toggle Button */}
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={() => (isOpen ? handleClose() : handleOpen())}
-          className={`relative p-3.5 rounded-full shadow-2xl flex items-center justify-center text-white transition-all duration-300 ${
-            isOpen
-              ? 'bg-gray-800 dark:bg-gray-700'
-              : 'bg-gradient-to-r from-primary-500 via-primary-600 to-sky-600 hover:shadow-primary-500/30'
-          }`}
-          aria-label={isOpen ? 'Close chat' : 'Open recruiter assistant'}
+        <button
+          type="button"
+          onClick={() => (isOpen ? setIsOpen(false) : handleOpen())}
+          className="btn btn-primary p-3.5 rounded-full shadow-glow"
+          aria-label={isOpen ? 'Close recruiter assistant' : 'Open recruiter assistant'}
         >
           {isOpen ? (
-            <FiX className="text-2xl" />
+            <FiX size={22} aria-hidden="true" />
           ) : (
-            <>
-              <FiMessageSquare className="text-2xl" />
-              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-green-500 border-2 border-white dark:border-gray-900"></span>
-              </span>
-            </>
+            <FiMessageSquare size={22} aria-hidden="true" />
           )}
-        </motion.button>
+        </button>
       </div>
 
       {/* Chat Window */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 25, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 25, scale: 0.95 }}
-            transition={{ duration: 0.25 }}
-            className="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[420px] max-w-[440px] h-[580px] max-h-[82vh] flex flex-col rounded-2xl bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border border-gray-200 dark:border-gray-800 shadow-2xl overflow-hidden"
-          >
-            {/* Header */}
-            <div className="px-4 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white flex items-center justify-between shadow-sm">
-              <div className="flex items-center gap-3">
-                <div className="relative">
-                  <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur flex items-center justify-center text-white font-bold text-sm border border-white/30">
-                    SA
-                  </div>
-                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-400 border-2 border-primary-700 rounded-full" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="font-semibold text-sm sm:text-base leading-tight">Souhail's Agent</h3>
-                    <span className="text-[10px] bg-white/20 text-white px-1.5 py-0.5 rounded font-mono">
-                      {hasAi ? 'AI Powered' : 'Recruiter Bot'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-primary-100 flex items-center gap-1">
-                    <FiCheckCircle className="text-[11px]" /> Online • Fast response
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={handleReset}
-                  className="p-1.5 rounded-lg text-primary-100 hover:text-white hover:bg-white/10 transition-colors"
-                  title="Reset conversation"
-                  aria-label="Reset conversation"
-                >
-                  <FiRefreshCw className="text-sm" />
-                </button>
-                <button
-                  onClick={handleClose}
-                  className="p-1.5 rounded-lg text-primary-100 hover:text-white hover:bg-white/10 transition-colors"
-                  title="Close chat"
-                  aria-label="Close chat"
-                >
-                  <FiX className="text-base" />
-                </button>
-              </div>
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-modal="false"
+          aria-label="Recruiter assistant chat"
+          className="fixed bottom-20 right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[540px] max-h-[80vh] flex flex-col card border-sand/20 shadow-glow overflow-hidden"
+        >
+          {/* Header */}
+          <div className="px-4 py-3 bg-night border-b border-sand/10 flex items-center justify-between">
+            <div>
+              <h3 className="font-display text-xl text-sand tracking-wide leading-none">
+                Souhail&apos;s Agent
+              </h3>
+              <p className="text-xs text-sand-muted mt-0.5">
+                {hasAi ? 'AI Powered' : 'Recruiter Bot'} · Ready to help
+              </p>
             </div>
-
-            {/* Recruiter Quick Status Banner */}
-            <div className="bg-primary-50 dark:bg-primary-950/40 border-b border-primary-100 dark:border-primary-900/30 px-3.5 py-2 flex items-center justify-between text-xs">
-              <div className="flex items-center gap-1.5 text-gray-700 dark:text-gray-300">
-                <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                <span>Graduated • Seeking <strong>Full-Time Roles</strong> (Immediate)</span>
-              </div>
-              <a
-                href={PROFILE_INFO.cvUrl}
-                download="Abdennebi_Souhail_CV.pdf"
-                className="inline-flex items-center gap-1 text-primary-600 dark:text-primary-400 hover:underline font-semibold"
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleReset}
+                className="btn btn-secondary p-2 border-sand/20"
+                title="Reset conversation"
+                aria-label="Reset conversation"
               >
-                <FiDownload /> CV PDF
-              </a>
+                <FiRefreshCw size={14} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="btn btn-secondary p-2 border-sand/20"
+                title="Close chat"
+                aria-label="Close chat"
+              >
+                <FiX size={16} aria-hidden="true" />
+              </button>
             </div>
+          </div>
 
-            {/* Chat Messages Body */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {messages.map(msg => (
-                <div
-                  key={msg.id}
-                  className={`flex gap-2.5 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  {msg.sender === 'bot' && (
-                    <div className="w-7 h-7 rounded-full bg-primary-500/10 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <HiSparkles className="text-xs" />
-                    </div>
-                  )}
-
-                  <div className={`max-w-[85%] ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
-                    <div
-                      className={`p-3.5 rounded-2xl ${
-                        msg.sender === 'user'
-                          ? 'bg-primary-500 text-white rounded-br-xs'
-                          : 'bg-gray-100 dark:bg-gray-800/90 text-gray-800 dark:text-gray-200 rounded-bl-xs border border-gray-200/50 dark:border-gray-700/50'
-                      }`}
-                    >
-                      {msg.sender === 'user' ? (
-                        <p className="text-sm whitespace-pre-wrap">{msg.text}</p>
-                      ) : (
-                        renderFormattedText(msg.text)
-                      )}
-                    </div>
-
-                    <span className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 px-1 inline-block">
-                      {msg.timestamp}
-                    </span>
-
-                    {/* Interactive Action Buttons */}
-                    {msg.actions && msg.actions.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mt-2">
-                        {msg.actions.map((act, i) => (
-                          <button
-                            key={i}
-                            onClick={() => handleActionClick(act)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-white dark:bg-gray-800 border border-primary-200 dark:border-primary-800/80 text-primary-600 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-950/40 shadow-xs transition-colors"
-                          >
-                            {act.icon === 'download' && <FiDownload className="text-[11px]" />}
-                            {act.icon === 'mail' && <FiMail className="text-[11px]" />}
-                            {act.icon === 'external' && <FiExternalLink className="text-[11px]" />}
-                            {act.label}
-                          </button>
-                        ))}
-                      </div>
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-surface">
+            {messages.map(msg => (
+              <div
+                key={msg.id}
+                className={`flex gap-2 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+              >
+                <div className="max-w-[88%]">
+                  <div
+                    className={`p-3 rounded-md text-sm ${
+                      msg.sender === 'user'
+                        ? 'bg-sunset text-night font-medium'
+                        : 'bg-night text-sand-muted border border-sand/10'
+                    }`}
+                  >
+                    {msg.sender === 'user' ? (
+                      <p className="whitespace-pre-wrap">{msg.text}</p>
+                    ) : (
+                      renderFormattedText(msg.text)
                     )}
                   </div>
+                  <span className="text-[10px] text-sand-muted mt-1 px-1 block">
+                    {msg.timestamp}
+                  </span>
 
-                  {msg.sender === 'user' && (
-                    <div className="w-7 h-7 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 flex items-center justify-center shrink-0 mt-0.5">
-                      <FiUser className="text-xs" />
+                  {msg.actions && msg.actions.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {msg.actions.map((act, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => handleActionClick(act)}
+                          className="btn btn-secondary py-1 px-2.5 text-xs"
+                        >
+                          {act.icon === 'download' && <FiDownload size={12} aria-hidden="true" />}
+                          {act.icon === 'mail' && <FiMail size={12} aria-hidden="true" />}
+                          {act.icon === 'external' && <FiExternalLink size={12} aria-hidden="true" />}
+                          {act.label}
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
-              ))}
 
-              {/* Bot Typing Indicator */}
-              {loading && (
-                <div className="flex items-center gap-2.5 text-gray-500">
-                  <div className="w-7 h-7 rounded-full bg-primary-500/10 dark:bg-primary-500/20 text-primary-600 dark:text-primary-400 flex items-center justify-center shrink-0">
-                    <HiSparkles className="text-xs" />
-                  </div>
-                  <div className="p-3 rounded-2xl rounded-bl-xs bg-gray-100 dark:bg-gray-800 border border-gray-200/50 dark:border-gray-700/50 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-primary-400 animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="w-2 h-2 rounded-full bg-primary-400 animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="w-2 h-2 rounded-full bg-primary-400 animate-bounce" style={{ animationDelay: '300ms' }} />
-                  </div>
-                </div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Suggested Recruiter Chips */}
-            <div className="px-3 py-2 border-t border-gray-100 dark:border-gray-800/80 bg-gray-50/50 dark:bg-gray-900/50">
-              <div className="text-[11px] font-medium text-gray-500 dark:text-gray-400 mb-1 flex items-center gap-1">
-                <FiChevronRight className="text-[10px]" /> Recruiter Topics:
-              </div>
-              <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
-                {QUICK_PROMPTS.map((prompt, i) => (
-                  <button
-                    key={i}
-                    onClick={() => handleSend(prompt)}
-                    disabled={loading}
-                    className="whitespace-nowrap px-2.5 py-1 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-primary-400 dark:hover:border-primary-500 hover:text-primary-600 transition-colors shrink-0 disabled:opacity-50"
+                {msg.sender === 'user' && (
+                  <div
+                    aria-hidden="true"
+                    className="w-7 h-7 rounded-full bg-night border border-sand/20 text-sand flex items-center justify-center shrink-0 mt-0.5"
                   >
-                    {prompt}
-                  </button>
-                ))}
+                    <FiUser size={12} />
+                  </div>
+                )}
               </div>
-            </div>
+            ))}
 
-            {/* Input Bar */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                handleSend()
-              }}
-              className="p-3 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 flex items-center gap-2"
+            {loading && (
+              <div className="text-xs text-sand-muted px-1" role="status">
+                Thinking...
+              </div>
+            )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Quick Replies */}
+          <div className="px-3 py-2 bg-night border-t border-sand/10">
+            <p className="text-[11px] text-sand-muted mb-1 flex items-center gap-1">
+              <FiChevronRight size={11} aria-hidden="true" /> Topics:
+            </p>
+            <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              {QUICK_PROMPTS.map((prompt, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => handleSend(prompt)}
+                  disabled={loading}
+                  className="tag whitespace-nowrap bg-transparent hover:border-sunset hover:text-sand cursor-pointer shrink-0 disabled:opacity-50"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Input */}
+          <form
+            onSubmit={e => {
+              e.preventDefault()
+              handleSend()
+            }}
+            className="p-3 bg-night border-t border-sand/10 flex items-center gap-2"
+          >
+            <label htmlFor="chat-input" className="sr-only">
+              Ask a question
+            </label>
+            <input
+              id="chat-input"
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              placeholder="Ask about skills, availability, projects..."
+              className="field-input py-2 text-sm"
+              disabled={loading}
+            />
+            <button
+              type="submit"
+              disabled={!input.trim() || loading}
+              className="btn btn-primary p-2.5 shrink-0"
+              aria-label="Send message"
             >
-              <input
-                ref={inputRef}
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about skills, full-time availability, projects..."
-                className="flex-1 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 text-xs sm:text-sm rounded-xl px-3.5 py-2.5 outline-none focus:ring-2 focus:ring-primary-500 transition-all border border-transparent focus:border-transparent placeholder-gray-400 dark:placeholder-gray-500"
-                disabled={loading}
-              />
-              <button
-                type="submit"
-                disabled={!input.trim() || loading}
-                className="p-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 disabled:opacity-40 disabled:cursor-not-allowed text-white transition-colors flex items-center justify-center shrink-0"
-                aria-label="Send message"
-              >
-                <FiSend className="text-base" />
-              </button>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <FiSend size={16} aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      )}
     </>
   )
 }
